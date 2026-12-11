@@ -1,0 +1,9 @@
+bin/
+obj/
+publish/
+releases/
+*.user
+ember.ico
+ember-preview.png
+gh-stage/
+icon-src/
