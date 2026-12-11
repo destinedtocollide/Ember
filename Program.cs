@@ -138,7 +138,7 @@ sealed class MainForm : Form
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Quit", null, (_, _) => { reallyExit = true; Close(); });
         tray.Icon = LoadIcon(SystemInformation.SmallIconSize.Width);
-        tray.Text = "Ember";
+        tray.Text = "Ember " + Application.ProductVersion.Split('+')[0];
         tray.ContextMenuStrip = menu;
         tray.DoubleClick += (_, _) => ShowWindow();
         tray.Visible = true;
