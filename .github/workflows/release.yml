@@ -1,0 +1,45 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Generate icon
+        shell: powershell
+        run: ./make-icon.ps1 -Out "$PWD\ember.ico"
+
+      - name: Build and package
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          dotnet tool install -g vpk --version 1.2.161
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          dotnet publish Ember.csproj -c Release -r win-x64 --self-contained false -p:Version=$version -o publish
+          vpk pack --packId Ember --packVersion $version --packDir publish --mainExe Ember.exe --icon ember.ico --packTitle Ember --packAuthors Ember --framework net10.0-x64-desktop,webview2 --outputDir releases
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $files = (Get-ChildItem releases -File).FullName
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $files --clobber
+          } else {
+            gh release create $tag $files --title "Ember $tag" --generate-notes
+          }
